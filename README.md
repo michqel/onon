@@ -34,6 +34,10 @@ uses the same surface-road styles and local labels as Sydney. See
 [map coverage and LAN setup](docs/CONTEXT.md#protomaps-surface-map-trial).
 The native iPhone bundle includes both Sydney and Melbourne for offline use.
 
+For pre-recorded runs, use [Progressive Trail Release](apps/ios/README.md#progressive-trail-release)
+on a trusted local network. The hare shares separate invitations with the
+trailmaster or trailmistress and the hounds.
+
 ## Parts
 
 - `infra/` and `scripts/`: Apple-container local map/database platform.

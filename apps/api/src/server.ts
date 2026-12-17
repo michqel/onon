@@ -6,6 +6,7 @@ import staticFiles from "@fastify/static";
 import Fastify, { type FastifyInstance, type FastifyReply } from "fastify";
 import { z, ZodError } from "zod";
 import { adminCookieValue, createDeviceToken, pairingCodeHash, requireAdmin, requireDevice, sha256 } from "./auth.js";
+import { runRoutes } from "./runs.js";
 import { config } from "./config.js";
 import { db, inTransaction } from "./db.js";
 import { PdfExportError, renderPdf } from "./pdf-export.js";
@@ -363,6 +364,7 @@ export async function buildServer(): Promise<FastifyInstance> {
   });
 
   app.setErrorHandler((error, _request, reply) => handleError(error, reply));
+  await app.register(runRoutes, { prefix: "/api/v1" });
   return app;
 }
 

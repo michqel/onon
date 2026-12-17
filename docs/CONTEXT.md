@@ -284,6 +284,32 @@ Admin cookie required. Lists recording metadata, not sample payloads.
 
 Admin cookie required. Returns immutable recording and samples.
 
+### Progressive Trail Release
+
+A **Run** shares a continuous prefix of a finished recording in sample order.
+The hare selects the recording. The trailmaster or trailmistress (leader)
+controls release. Hounds follow. This iPhone workflow uses original sample
+geometry and waypoints attached to the same fix. Web edits, arrows and PDF
+exports are separate.
+
+The leader phone starts within 20 m of the first sample. Each subsequent fix
+must be fresh, accurate to 20 m or better and near the next expected point.
+Match forward motion up to the first distance minimum, turn or gap. A sparse
+step can be released within 20 m on approach. Stop there for that fix.
+Uncertain progress holds until a better match or confirmed manual advance.
+
+- `POST /api/v1/runs` accepts `recordingId` under the paired owner's device
+  token. Requires at least two samples. Returns `id`, `leaderToken` and
+  `houndToken` once. Run access lasts 24 hours.
+- `GET /api/v1/runs/:id?after=N` uses a run bearer token. Skip N samples
+  (default zero). Return `role`, `released` and ordered `points` containing only
+  latitude, longitude and a waypoint flag. Leaders receive the entire remaining
+  trail. Hounds receive only the released remainder.
+- Leader-only `PUT /api/v1/runs/:id` takes `released` as a count, initially
+  zero. The server retains the greatest accepted count and returns it.
+- Leader-only `DELETE /api/v1/runs/:id` closes the run without changing the
+  recording. Missing, expired or invalid run access returns 403.
+
 ### Trail Overlays
 
 All endpoints below require the admin cookie. Creation endpoints return the

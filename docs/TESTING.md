@@ -41,6 +41,21 @@ Report which surfaces were checked and which still need acceptance. A unit
 test, browser capture, simulator run, and physical-device run prove different
 things; do not substitute one for another.
 
+## Progressive Trail Release checks
+
+Run `pnpm --filter @onon/api test test/runs.test.ts` and the API typecheck.
+The injected requests mock database queries. Run the iOS scheme with
+`TrailProgressTests`, `RunSessionTests`, `LocationRecorderTests`,
+`PairingApprovalTests` and `BundledMapTests`.
+
+For acceptance, use an isolated migrated server and three iPhones. Create a
+synthetic run as the paired hare. Check separate invitations and an empty
+hound view before release. Walk a crossing, retrace and adjacent return leg.
+Verify matching waypoints appear only on the correct pass. Check poor GPS,
+pause, manual preview and confirmation, lock, loss of network, reconnect,
+rescan and End. Check hound responses for hidden geometry and metadata.
+Verify expired, foreign and hound credentials cannot advance the run.
+
 ## Run focused checks
 
 - During iteration, run the smallest existing test file or named test that

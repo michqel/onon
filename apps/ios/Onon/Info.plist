@@ -34,11 +34,11 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Scan the pairing code shown by your Onon laptop.</string>
+	<string>Scan a run invitation or a pairing code from your Onon laptop.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Record a trail while the iPhone is locked or Onon is in the background.</string>
+	<string>Record or progressively release a trail while the iPhone is locked or Onon is in the background.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Show your position and record trail and waypoint coordinates.</string>
+	<string>Show your position, record trails and waypoints, or release a trail as you follow it.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Connect to your local Onon map and recording server.</string>
 	<key>NSAppTransportSecurity</key>

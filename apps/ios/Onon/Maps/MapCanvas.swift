@@ -9,6 +9,7 @@ struct MapCanvas: UIViewRepresentable {
     @Binding var visibleBounds: OfflineBounds?
     var initialZoomLevel: Double = 11
     var recenterRequest = 0
+    var runPoints: ArraySlice<TrailPoint>?
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
 
@@ -20,7 +21,7 @@ struct MapCanvas: UIViewRepresentable {
         map.attributionButton.isHidden = false
         map.maximumZoomLevel = 19
         // Opens on the last known fix so Melbourne users do not start in Sydney.
-        let start = CLLocationManager().location?.coordinate ?? CLLocationCoordinate2D(latitude: -33.8685, longitude: 151.2024)
+        let start = runPoints?.first?.coordinate ?? CLLocationManager().location?.coordinate ?? CLLocationCoordinate2D(latitude: -33.8685, longitude: 151.2024)
         map.setCenter(start, zoomLevel: initialZoomLevel, animated: false)
         return map
     }
@@ -32,7 +33,11 @@ struct MapCanvas: UIViewRepresentable {
             context.coordinator.lastRecenterRequest = recenterRequest
             map.userTrackingMode = .follow
         }
-        context.coordinator.render(recording, on: map)
+        if let runPoints {
+            context.coordinator.renderRun(runPoints, on: map)
+        } else {
+            context.coordinator.render(recording, on: map)
+        }
     }
 
     final class Coordinator: NSObject, MLNMapViewDelegate {
@@ -46,6 +51,37 @@ struct MapCanvas: UIViewRepresentable {
 
         init(parent: MapCanvas) { self.parent = parent }
 
+        private func extendTrack<C: Collection>(_ points: C, on map: MLNMapView)
+            where C.Element == CLLocationCoordinate2D {
+            guard points.count > renderedSampleCount, points.count > 1 else { return }
+            if let track {
+                var added = Array(points.dropFirst(renderedSampleCount))
+                track.appendCoordinates(&added, count: UInt(added.count))
+            } else {
+                var coordinates = Array(points)
+                let line = MLNPolyline(coordinates: &coordinates, count: UInt(coordinates.count))
+                map.addAnnotation(line)
+                track = line
+            }
+        }
+
+        func renderRun(_ points: ArraySlice<TrailPoint>, on map: MLNMapView) {
+            guard points.count != renderedSampleCount else { return }
+            if points.count < renderedSampleCount {
+                map.removeAnnotations(map.annotations ?? [])
+                track = nil
+                renderedSampleCount = 0
+            }
+            let added = points.dropFirst(renderedSampleCount)
+            extendTrack(points.lazy.map(\.coordinate), on: map)
+            for (offset, point) in added.enumerated() where point.waypoint || renderedSampleCount + offset == 0 {
+                let marker = WaypointAnnotation()
+                marker.coordinate = point.coordinate
+                map.addAnnotation(marker)
+            }
+            renderedSampleCount = points.count
+        }
+
         /// Extends the drawn track and waypoints in place; rebuilding them per GPS fix grows with recording length.
         func render(_ recording: RecordingSnapshot?, on map: MLNMapView) {
             if recording?.summary.id != renderedRecordingID || (recording?.samples.count ?? 0) < renderedSampleCount {
@@ -58,20 +94,8 @@ struct MapCanvas: UIViewRepresentable {
             }
             guard let recording else { return }
 
-            let samples = recording.samples
-            if samples.count > renderedSampleCount {
-                if let track {
-                    var added = samples[renderedSampleCount...].map(\.coordinate)
-                    track.appendCoordinates(&added, count: UInt(added.count))
-                    renderedSampleCount = samples.count
-                } else if samples.count > 1 {
-                    var coordinates = samples.map(\.coordinate)
-                    let line = MLNPolyline(coordinates: &coordinates, count: UInt(coordinates.count))
-                    map.addAnnotation(line)
-                    track = line
-                    renderedSampleCount = samples.count
-                }
-            }
+            extendTrack(recording.samples.lazy.map(\.coordinate), on: map)
+            renderedSampleCount = recording.samples.count
 
             let newWaypoints = recording.waypoints.filter { !renderedWaypointIDs.contains($0.id) }
             guard !newWaypoints.isEmpty else { return }

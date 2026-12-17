@@ -9,6 +9,8 @@ struct RootView: View {
                 TabView {
                     RecordingView()
                         .tabItem { Label("Record", systemImage: "location.fill") }
+                    RunView()
+                        .tabItem { Label("Run", systemImage: "figure.run") }
                     RecordingsView()
                         .tabItem { Label("Saved", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
                     PairingView()

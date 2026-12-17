@@ -12,6 +12,18 @@ Focused Melbourne checks and historical recorder evidence are distinguished in
 [TESTING.md](TESTING.md). Native selected-area downloads, broader coverage,
 workspace/PDF integration and physical acceptance remain open below.
 
+## Progressive Trail Release
+
+For a pre-recorded run, the hare selects a synced recording. The trailmaster
+or trailmistress starts release and follows the recorded order. Reveal only
+the continuous section reached within about 20 metres. A nearby return leg,
+crossing or parallel street must stay hidden until its turn. Hounds receive
+only released geometry and waypoints. Keep each phone's own GPS fix local.
+
+Verify on three phones with a loop, a retrace, parallel streets, an interrupted
+connection and a restart. Decide whether to add a trailing privacy buffer.
+Live-hare recording and remote hosting are separate future work.
+
 ## Remaining work
 
 | Order | Feature or acceptance gate | Current gap | Completion evidence |
