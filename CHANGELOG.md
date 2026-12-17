@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Open Onon on iPhone with a choice of run roles. Resume unfinished recordings,
+  record offline as the hare, or follow role-specific invitation steps. Scanning
+  the wrong code explains which invitation to request.
+
 - Add Progressive Trail Release for pre-recorded iPhone runs on a trusted LAN.
   Separate QR invitations let the trailmaster or trailmistress release the
   trail in order and hounds follow only the released section.

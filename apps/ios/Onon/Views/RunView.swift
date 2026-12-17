@@ -2,106 +2,222 @@ import CoreImage.CIFilterBuiltins
 import SwiftUI
 
 struct RunView: View {
-    @EnvironmentObject private var model: AppModel
+    @State private var path: [RunDestination] = []
     @State private var invitations: [RunInvite] = []
-    @State private var pending: RunInvite?
     @State private var session: RunSession?
-    @State private var scannedPayload: String?
-    @State private var scanning = false
-    @State private var creating = false
-    @State private var selected: RecordingSummary?
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if let session {
-                    RunMap(session: session) {
-                        session.pause()
-                        self.session = nil
-                    }
-                    .id(session.invite.id)
-                } else {
-                    lobby
+        if let session {
+            NavigationStack {
+                RunMap(session: session) {
+                    session.pause()
+                    self.session = nil
                 }
+                .navigationTitle(session.invite.role == .leader ? "Release trail" : "Follow trail")
+                .navigationBarTitleDisplayMode(.inline)
             }
-            .navigationTitle("Progressive Trail Release")
-            .navigationBarTitleDisplayMode(.inline)
-            .sheet(isPresented: $scanning, onDismiss: {
-                guard let payload = scannedPayload else { return }
-                scannedPayload = nil
-                do { pending = try RunInvite.scan(payload) }
-                catch { model.alertMessage = "Scan a valid local run invitation." }
-            }) {
-                NavigationStack {
-                    QRCodeScannerView { payload in
-                        scannedPayload = payload
-                        scanning = false
+        } else {
+            NavigationStack(path: $path) {
+                RunHome(path: $path, hasInvitations: !invitations.isEmpty)
+                    .navigationDestination(for: RunDestination.self) { destination in
+                        switch destination {
+                        case .hare: HareView(invitations: $invitations)
+                        case .record: RecordingView()
+                        case .join(let role):
+                            JoinRunView(role: role) { invite in
+                                path.removeAll()
+                                session = RunSession(invite: invite)
+                            }
+                        case .saved: RecordingsView()
+                        case .server: PairingView()
+                        }
                     }
-                    .navigationTitle("Scan run invitation")
-                    .toolbar { Button("Cancel") { scanning = false } }
-                }
-            }
-            .alert("Join this run?", isPresented: Binding(
-                get: { pending != nil }, set: { if !$0 { pending = nil } }
-            ), presenting: pending) { invite in
-                Button("Join") { session = RunSession(invite: invite) }
-                Button("Cancel", role: .cancel) {}
-            } message: { invite in
-                Text("\(invite.role.title) on \(invite.server.absoluteString)\nJoin only a trusted server. Joining does not enable recording uploads.")
-            }
-            .confirmationDialog("Create a 24-hour run?", isPresented: Binding(
-                get: { selected != nil }, set: { if !$0 { selected = nil } }
-            ), presenting: selected) { recording in
-                Button("Create run") {
-                    creating = true
-                    Task {
-                        defer { creating = false }
-                        do { invitations = try await RunInvite.create(recordingID: recording.id) }
-                        catch { model.alertMessage = "Could not create run. Check the recording is synced to this server." }
-                    }
-                }
-            } message: { recording in
-                Text("Share the trail recorded \(recording.startedAt.formatted()) with the trailmaster. Hounds see only released sections.")
             }
         }
     }
+}
 
-    private var lobby: some View {
+private struct JoinRunView: View {
+    @EnvironmentObject private var model: AppModel
+    let role: RunRole
+    let join: (RunInvite) -> Void
+    @State private var pending: RunInvite?
+    @State private var scannedPayload: String?
+    @State private var scanning = false
+
+    private var leader: Bool { role == .leader }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                Image(systemName: leader ? "flag.fill" : "pawprint.fill")
+                    .font(.largeTitle)
+                    .foregroundStyle(leader ? Color.teal : .indigo)
+                    .accessibilityHidden(true)
+                Text(leader ? "Release the trail" : "Follow the trail")
+                    .font(.largeTitle.bold())
+                    .accessibilityAddTraits(.isHeader)
+                Text(leader
+                     ? "Ask the hare for the private QR code. You’ll see the whole trail first. At the starting point, tap Start release. The trail appears for hounds as you move along it."
+                     : "Ask the hare for the hound QR code. You’ll see your own position and the parts of the trail that have been released.")
+                Label("Join the same Wi-Fi as the run laptop. Outside its range, trail updates stop.", systemImage: "wifi")
+                    .foregroundStyle(.secondary)
+                if model.currentRecording?.summary.state == .active {
+                    Label("Your own recording is still running. Go back to pause or finish it.", systemImage: "record.circle")
+                }
+                Button { scanning = true } label: {
+                    Label(leader ? "Scan private code" : "Scan hound code", systemImage: "qrcode.viewfinder")
+                        .frame(maxWidth: .infinity, minHeight: 32)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                Text("No laptop pairing needed. Joining won’t upload your recordings.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            .padding(24)
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity)
+        }
+        .navigationTitle(role.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $scanning, onDismiss: readCode) {
+            NavigationStack {
+                QRCodeScannerView { payload in
+                    scannedPayload = payload
+                    scanning = false
+                }
+                .navigationTitle(leader ? "Scan private code" : "Scan hound code")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { Button("Cancel") { scanning = false } }
+            }
+        }
+        .alert("Join as \(role.title)?", isPresented: Binding(
+            get: { pending != nil }, set: { if !$0 { pending = nil } }
+        ), presenting: pending) { invite in
+            Button("Join") { join(invite) }
+            Button("Cancel", role: .cancel) {}
+        } message: { invite in
+            Text("Join only if you trust this run laptop.\n\(invite.server.absoluteString)")
+        }
+    }
+
+    private func readCode() {
+        guard let payload = scannedPayload else { return }
+        scannedPayload = nil
+        do { pending = try RunInvite.scan(payload, for: role) }
+        catch RunError.wrongRole {
+            model.alertMessage = leader
+                ? "That’s a hound invitation. Ask the hare for the private code."
+                : "That’s the private leader code. Ask the hare for the hound code."
+        } catch {
+            model.alertMessage = "That code didn’t work. Ask the hare to show the run invitation for your role."
+        }
+    }
+}
+
+private struct HareView: View {
+    @EnvironmentObject private var model: AppModel
+    @Binding var invitations: [RunInvite]
+    @State private var selected: RecordingSummary?
+    @State private var creating = false
+    @State private var confirmForget = false
+
+    var body: some View {
         List {
+            Section {
+                NavigationLink(value: RunDestination.record) {
+                    Label(model.currentRecording == nil ? "Record a trail" : "Return to recording",
+                          systemImage: "record.circle")
+                        .font(.headline)
+                        .padding(.vertical, 8)
+                }
+            } footer: {
+                Text("Recording works offline. Allow precise location and Always access to keep recording with your phone locked.")
+            }
             if invitations.isEmpty {
-                Section("Trailmaster, trailmistress or hound") {
-                    Button("Scan run invitation", systemImage: "qrcode.viewfinder") { scanning = true }
-                    Text("Join on the same local network. No pairing required.")
-                }
-                Section("Hare · Choose a synced recording") {
-                    let choices = model.recordings.filter { $0.syncState == .confirmed && $0.sampleCount > 1 }
-                    if !model.isPaired || choices.isEmpty {
-                        Text("Finish a recording and sync it under Server to create a run.")
-                    } else {
-                        ForEach(choices) { recording in
-                            Button { selected = recording } label: {
-                                VStack(alignment: .leading) {
-                                    Text(recording.startedAt.formatted())
-                                    Text("\(recording.sampleCount) points · \(recording.waypointCount) waypoints").font(.caption)
-                                }
-                            }
-                        }
-                    }
-                }
-                if creating { ProgressView("Creating run…") }
+                share
             } else {
-                Section("Run invitations") {
-                    Text("Show the private code only to the person controlling release. Codes expire in 24 hours. Keep this screen available for rescanning.")
+                Section {
                     ForEach(invitations, id: \.role) { invite in
-                        NavigationLink(invite.role == .leader ? "Private · \(invite.role.title)" : "Share with hounds") {
+                        NavigationLink {
                             InvitationCode(invite: invite)
+                        } label: {
+                            Label(invite.role == .leader ? "Private leader code" : "Hound code",
+                                  systemImage: invite.role == .leader ? "lock.fill" : "qrcode")
                         }
                     }
-                    Button("Forget these codes", role: .destructive) { invitations = [] }
+                    Button("Forget codes", role: .destructive) { confirmForget = true }
+                        .confirmationDialog("Forget both invitation codes?", isPresented: $confirmForget) {
+                            Button("Forget codes", role: .destructive) { invitations = [] }
+                        } message: {
+                            Text("The run stays open, but you won’t be able to show these codes again.")
+                        }
+                } header: {
+                    Text("Run invitations")
+                } footer: {
+                    Text("Show the private code only to the trailmaster or trailmistress. Everyone else scans the hound code. Codes expire in 24 hours and disappear if you quit Onon.")
                 }
             }
         }
+        .navigationTitle("Hare")
         .disabled(creating)
+        .navigationBarBackButtonHidden(creating)
+        .confirmationDialog("Create a 24-hour run?", isPresented: Binding(
+            get: { selected != nil }, set: { if !$0 { selected = nil } }
+        ), presenting: selected) { recording in
+            Button("Create run") {
+                creating = true
+                Task {
+                    defer { creating = false }
+                    do { invitations = try await RunInvite.create(recordingID: recording.id) }
+                    catch { model.alertMessage = "Couldn’t create the run. Check Wi-Fi and confirm this trail synced to the paired laptop." }
+                }
+            }
+        } message: { recording in
+            Text("The leader will see the whole trail recorded \(recording.startedAt.formatted()), including its start and finish. Hounds see only released sections.")
+        }
+    }
+
+    @ViewBuilder private var share: some View {
+        let finished = model.recordings.filter { $0.state == .finished }
+        let usable = finished.filter { $0.sampleCount >= 2 }
+        Section {
+            if usable.isEmpty {
+                Text(finished.isEmpty
+                     ? "Finish a trail first. You can share it later from this phone."
+                     : "Your trail needs at least two GPS points. Record a new trail while moving.")
+            } else if !model.isPaired {
+                Text("Your trail is saved on this phone. Pair with the run laptop to upload completed recordings and create invitation codes.")
+                NavigationLink("Connect to laptop", value: RunDestination.server)
+            } else {
+                if usable.contains(where: { $0.syncState != .confirmed }) {
+                    if model.isSyncing {
+                        ProgressView("Sending saved trails…")
+                    } else {
+                        Button("Sync saved trails") { Task { await model.syncNow() } }
+                        Text("If a trail is missing, connect to the laptop’s Wi-Fi and try again.")
+                            .font(.footnote)
+                    }
+                }
+                ForEach(usable.filter { $0.syncState == .confirmed }) { recording in
+                    Button { selected = recording } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(recording.startedAt.formatted(date: .abbreviated, time: .shortened))
+                                .font(.headline)
+                            Text("\(recording.sampleCount) points · \(recording.waypointCount) waypoints")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+            if creating { ProgressView("Creating invitations…") }
+        } header: {
+            Text(model.isPaired && usable.contains(where: { $0.syncState == .confirmed }) ? "Choose a trail to share" : "Share a saved trail")
+        } footer: {
+            if !usable.isEmpty {
+                Text("Everyone needs the laptop’s Wi-Fi for trail updates.")
+            }
+        }
     }
 }
 
@@ -122,7 +238,7 @@ private struct InvitationCode: View {
             } else {
                 Text("Could not generate invitation.")
             }
-            Text(invite.role == .leader ? "Anyone with this code can see and release the full trail." : "Scan in Onon under Run.")
+            Text(invite.role == .leader ? "Anyone with this code can see and release the full trail." : "Choose Hound in Onon and scan this code.")
         }
         .padding()
     }
@@ -249,7 +365,7 @@ private struct RunMap: View {
                     if session.active {
                         ReleaseStatus(recorder: session.recorder)
                     } else {
-                        Text("Keep Run open. The visible trail end may suggest your position.").font(.caption)
+                        Text("Keep this map open. The visible trail end may suggest your position.").font(.caption)
                     }
                 }
             }

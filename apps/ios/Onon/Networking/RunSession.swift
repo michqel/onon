@@ -21,6 +21,12 @@ struct RunInvite: Codable, Equatable {
         return Self(server: origin, id: invite.id, role: invite.role, token: invite.token)
     }
 
+    static func scan(_ payload: String, for role: RunRole) throws -> Self {
+        let invite = try scan(payload)
+        guard invite.role == role else { throw RunError.wrongRole }
+        return invite
+    }
+
     static func create(recordingID: UUID) async throws -> [RunInvite] {
         guard let server = ServerConfiguration.approvedServerURL,
               let token = try DeviceTokenStore.load() else { throw RunError.invalid }
@@ -60,7 +66,7 @@ struct RunInvite: Codable, Equatable {
     }
 }
 
-enum RunError: Error { case invalid, closed }
+enum RunError: Error { case invalid, closed, wrongRole }
 
 @MainActor
 final class RunSession: ObservableObject {

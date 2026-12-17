@@ -4,24 +4,22 @@ struct RecordingsView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        NavigationStack {
-            List(model.recordings) { recording in
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(recording.startedAt.formatted(date: .abbreviated, time: .shortened))
-                        .font(.headline)
-                    Text("\(recording.sampleCount) samples · \(recording.waypointCount) waypoints")
-                        .foregroundStyle(.secondary)
-                    Label(syncLabel(recording.syncState), systemImage: syncIcon(recording.syncState))
-                        .font(.caption)
-                        .foregroundStyle(recording.syncState == .failed ? .red : .secondary)
-                }
-                .padding(.vertical, 3)
+        List(model.recordings) { recording in
+            VStack(alignment: .leading, spacing: 5) {
+                Text(recording.startedAt.formatted(date: .abbreviated, time: .shortened))
+                    .font(.headline)
+                Text("\(recording.sampleCount) samples · \(recording.waypointCount) waypoints")
+                    .foregroundStyle(.secondary)
+                Label(syncLabel(recording.syncState), systemImage: syncIcon(recording.syncState))
+                    .font(.caption)
+                    .foregroundStyle(recording.syncState == .failed ? .red : .secondary)
             }
-            .overlay {
-                if model.recordings.isEmpty { ContentUnavailableView("No recordings", systemImage: "figure.walk") }
-            }
-            .navigationTitle("Saved recordings")
+            .padding(.vertical, 3)
         }
+        .overlay {
+            if model.recordings.isEmpty { ContentUnavailableView("No recordings", systemImage: "figure.walk") }
+        }
+        .navigationTitle("Saved recordings")
     }
 
     private func syncLabel(_ state: SyncState) -> String {

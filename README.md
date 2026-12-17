@@ -2,6 +2,10 @@
 
 Local-first OSM map, native iPhone trail recorder, and web editing/print workspace.
 
+Start on iPhone by choosing **Hare**, **Trailmaster or trailmistress**, or
+**Hound**. Recording works offline. See [joining and sharing a run](apps/ios/README.md#progressive-trail-release)
+for invitations and local Wi-Fi requirements.
+
 ## Quick start
 
 ```sh

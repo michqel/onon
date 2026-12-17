@@ -20,6 +20,14 @@ the continuous section reached within about 20 metres. A nearby return leg,
 crossing or parallel street must stay hidden until its turn. Hounds receive
 only released geometry and waypoints. Keep each phone's own GPS fix local.
 
+### First use on iPhone
+
+Open with three choices in the language of the run. The hare can record
+offline immediately and connect a laptop when ready to share. The leader
+and hounds each see which invitation to ask for and what happens next.
+Keep unfinished recordings and existing invitations easy to find. Choosing
+a role never grants access. Explain Wi-Fi coverage before joining.
+
 Verify on three phones with a loop, a retrace, parallel streets, an interrupted
 connection and a restart. Decide whether to add a trailing privacy buffer.
 Live-hare recording and remote hosting are separate future work.

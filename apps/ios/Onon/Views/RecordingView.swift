@@ -3,6 +3,7 @@ import SwiftUI
 
 struct RecordingView: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @State private var confirmFinish = false
     @State private var recenterRequest = 0
@@ -10,50 +11,53 @@ struct RecordingView: View {
     @AppStorage(WaypointFixAge.key) private var waypointFixAge = WaypointFixAge.defaultValue
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if let styleURL = BundledMap.cachedStyleURL(dark: colorScheme == .dark) {
-                    MapCanvas(
-                        styleURL: styleURL,
-                        recording: model.currentRecording,
-                        visibleBounds: .constant(nil),
-                        initialZoomLevel: 16,
-                        recenterRequest: recenterRequest
-                    )
-                    .overlay(alignment: .topLeading) {
-                        Button { recenterRequest += 1 } label: {
-                            Image(systemName: "location.fill")
-                                .frame(width: 44, height: 44)
-                        }
-                        .background(.regularMaterial, in: Circle())
-                        .accessibilityLabel("Follow my location")
-                        .padding(12)
+        Group {
+            if let styleURL = BundledMap.cachedStyleURL(dark: colorScheme == .dark) {
+                MapCanvas(
+                    styleURL: styleURL,
+                    recording: model.currentRecording,
+                    visibleBounds: .constant(nil),
+                    initialZoomLevel: 16,
+                    recenterRequest: recenterRequest
+                )
+                .overlay(alignment: .topLeading) {
+                    Button { recenterRequest += 1 } label: {
+                        Image(systemName: "location.fill")
+                            .frame(width: 44, height: 44)
                     }
-                } else {
-                    ContentUnavailableView(
-                        "Offline map unavailable",
-                        systemImage: "map",
-                        description: Text("This build could not load its offline map. Recording remains available.")
-                    )
+                    .background(.regularMaterial, in: Circle())
+                    .accessibilityLabel("Follow my location")
+                    .padding(12)
                 }
-            }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 12) {
-                    statusCard
-                    controls
-                }
-                .padding()
-                .background(.ultraThinMaterial)
-            }
-            .navigationTitle("Trail recorder")
-            .navigationBarTitleDisplayMode(.inline)
-            .confirmationDialog("Finish this recording?", isPresented: $confirmFinish) {
-                Button("Finish recording", role: .destructive) { Task { await model.finish() } }
-                Button("Keep recording", role: .cancel) {}
-            } message: {
-                Text("Finishing is permanent. The raw recording stays on this phone after sync.")
+            } else {
+                ContentUnavailableView(
+                    "Offline map unavailable",
+                    systemImage: "map",
+                    description: Text("This build could not load its offline map. Recording remains available.")
+                )
             }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 12) {
+                statusCard
+                controls
+            }
+            .padding()
+            .background(.ultraThinMaterial)
+        }
+        .navigationTitle("Trail recorder")
+        .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog("Finish this recording?", isPresented: $confirmFinish) {
+            Button("Finish recording", role: .destructive) { Task { await finish() } }
+            Button("Keep recording", role: .cancel) {}
+        } message: {
+            Text("Finishing is permanent. The raw recording stays on this phone after sync.")
+        }
+    }
+
+    private func finish() async {
+        await model.finish()
+        if model.currentRecording == nil && !model.finishNeedsRetry { dismiss() }
     }
 
     private var statusCard: some View {
@@ -87,7 +91,7 @@ struct RecordingView: View {
 
     @ViewBuilder private var controls: some View {
         if model.finishNeedsRetry {
-            control("Retry finish", icon: "arrow.clockwise") { Task { await model.finish() } }
+            control("Retry finish", icon: "arrow.clockwise") { Task { await finish() } }
                 .tint(.red)
                 .controlSize(.large)
         } else if let state = model.currentRecording?.summary.state {

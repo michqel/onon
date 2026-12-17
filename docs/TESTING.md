@@ -48,6 +48,12 @@ The injected requests mock database queries. Run the iOS scheme with
 `TrailProgressTests`, `RunSessionTests`, `LocationRecorderTests`,
 `PairingApprovalTests` and `BundledMapTests`.
 
+On an unpaired phone, check that home shows the three roles and no permission
+prompt. Repeat after granting one-time location access and relaunching. Reach the recorder from Hare, return after finishing, and check the
+next step for an unsynced trail. Check both invitations, a wrong-role scan,
+cancel and back navigation. Check the unfinished recording shortcut after
+relaunch, saved trails and server access.
+
 For acceptance, use an isolated migrated server and three iPhones. Create a
 synthetic run as the paired hare. Check separate invitations and an empty
 hound view before release. Walk a crossing, retrace and adjacent return leg.

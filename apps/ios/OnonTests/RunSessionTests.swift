@@ -16,6 +16,17 @@ final class RunSessionTests: XCTestCase {
         XCTAssertThrowsError(try RunInvite.scan(payload.replacingOccurrences(of: invite.token, with: "invalid")))
     }
 
+    func testRoleChoiceRequiresTheMatchingInvitation() async throws {
+        for role in [RunRole.hound, .leader] {
+            let invite = invitation(role)
+            let payload = String(decoding: try JSONEncoder().encode(invite), as: UTF8.self)
+            XCTAssertEqual(try RunInvite.scan(payload, for: role), invite)
+            XCTAssertThrowsError(try RunInvite.scan(payload, for: role == .hound ? .leader : .hound)) {
+                XCTAssertEqual($0 as? RunError, .wrongRole)
+            }
+        }
+    }
+
     func testHoundWaitsAppendsRetainsOnDisconnectAndClearsOnClosure() async {
         var offsets: [String?] = []
         let session = RunSession(invite: invitation(.hound)) { request, _ in

@@ -18,19 +18,24 @@ Open `Onon.xcodeproj`; Xcode resolves MapLibre Native through Swift Package Mana
 Use the same trusted LAN and an updated server with migration 002. Only the
 hare needs recorder pairing. Each phone needs Onon and the bundled map.
 
-1. **Hare** — finish and sync a recording. Under **Run**, choose the recording
-   and confirm creation. Show the private QR only to the trailmaster or
-   trailmistress. Show the hound QR to everyone following. Keep the invitations
-   available for rescanning. They live in memory and expire after 24 hours.
-2. **Trailmaster or trailmistress** — open **Run**, scan the private invitation,
-   check the address and join. At the start, tap **Start release**. Keep Run open
-   and allow precise location. Check **Show hounds’ view** to preview published
-   progress. If progress stalls, pause and use **Advance manually** to preview
-   and confirm a section. Pausing stops new matches. Pending progress still
-   syncs. Switching tabs pauses matching.
-3. **Hounds** — scan the hound invitation in **Run**. Wait for release. Tap the
-   location button to follow your own position. The trail grows as sections
-   reach the server. The last received map remains in memory during outages.
+On the opening screen, choose your role for this run. You can go back and
+choose again. A role choice gives instructions. An invitation grants access.
+
+1. **Hare** — tap **Record a trail** and start recording. No connection is
+   required. An unfinished recording has a shortcut on the opening screen.
+   Finishing returns to the Hare screen. Pair the laptop if prompted, sync and
+   select a trail. Confirm creation. Show the private QR only to the leader.
+   Show the hound QR to everyone following. Return to Hare to show the codes
+   again. They live in memory and expire after 24 hours.
+2. **Trailmaster or trailmistress** — scan the private invitation, check the
+   address and join. At the starting point, tap **Start release**. Keep the map
+   open and allow precise location. Check **Show hounds’ view** to preview
+   published progress. If progress stalls, pause and use **Advance manually**
+   to preview and confirm a section. Pausing stops new matches. Pending progress
+   still syncs.
+3. **Hound** — scan the hound invitation. Wait for release. Tap the location
+   button to follow your own position. The trail grows as sections reach the
+   server. The last received map remains in memory during outages.
 4. **End** revokes access for everyone. **Leave** only exits on this phone.
    After leaving or restarting, rescan to recover server-confirmed progress.
    Leaving while offline loses unsent progress.

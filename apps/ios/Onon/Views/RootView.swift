@@ -6,16 +6,7 @@ struct RootView: View {
     var body: some View {
         Group {
             if model.isReady {
-                TabView {
-                    RecordingView()
-                        .tabItem { Label("Record", systemImage: "location.fill") }
-                    RunView()
-                        .tabItem { Label("Run", systemImage: "figure.run") }
-                    RecordingsView()
-                        .tabItem { Label("Saved", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
-                    PairingView()
-                        .tabItem { Label("Server", systemImage: "server.rack") }
-                }
+                RunView()
             } else {
                 ProgressView("Opening recordings…")
             }
