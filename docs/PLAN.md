@@ -32,6 +32,20 @@ Verify on three phones with a loop, a retrace, parallel streets, an interrupted
 connection and a restart. Decide whether to add a trailing privacy buffer.
 Live-hare recording and remote hosting are separate future work.
 
+## Faster iPhone testing and issue intake
+
+Keep production identity for existing installs. Give Debug an independent
+identity, isolate trail and feedback logic for Mac tests, and prepare an
+explicit Release archive for TestFlight review. Let runners draft a report
+without automatically attaching logs, GPS or credentials. Review the draft
+before sharing and route public issues through the existing triage states.
+Prevent overlapping refreshes from appending duplicate points.
+
+Follow up with a three-phone network interruption drill, a synthetic
+leader/hound contract test against the laptop service and separate test
+server data. Verify Apple account setup, privacy and beta distribution with
+the owner before any upload.
+
 ## Remaining work
 
 | Order | Feature or acceptance gate | Current gap | Completion evidence |
@@ -189,7 +203,7 @@ PostgreSQL is chosen over SQLite because the intended next deployment is online.
 - Provide manual Sync Now and visible pending/error status.
 - Keep the phone's raw copy until the server confirms receipt.
 - Make retries idempotent so they never create duplicate recordings.
-- Install directly from Xcode for MVP. No TestFlight or App Store work.
+- Keep direct Xcode installs available alongside local TestFlight preparation.
 
 ## Part 3: Web Workspace and Print Export
 
@@ -315,7 +329,7 @@ PostgreSQL is chosen over SQLite because the intended next deployment is online.
 - Accounts, cloud hosting, and public internet access.
 - Multi-user ownership and conflict resolution.
 - NAS deployment.
-- App Store and TestFlight distribution.
+- App Store release and live TestFlight distribution.
 - Web or PWA background recording.
 - Automatic OSM refresh schedules.
 - Planet-wide or all-Australia coverage.

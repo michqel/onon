@@ -62,6 +62,26 @@ pause, manual preview and confirmation, lock, loss of network, reconnect,
 rescan and End. Check hound responses for hidden geometry and metadata.
 Verify expired, foreign and hound credentials cannot advance the run.
 
+## iPhone builds and reports
+
+- `scripts/ios.sh fast` runs the same trail and report sources on macOS as
+  the iOS target. No simulator, map download or signing needed. The iOS logic
+  PR workflow uses this Swift package.
+- `scripts/ios.sh test <simulator-UDID>` runs the iOS target with local
+  DerivedData. Check the Debug identity, pairing approval and that overlapping
+  refresh calls send one request per pending offset.
+- With the [Release archive](TESTFLIGHT.md) and Dev installed on a test device,
+  confirm their separate names, icons, URL handlers and empty initial Dev
+  state. Pair only Dev to a test laptop, then verify Release is unchanged.
+- Start a report on Home, the recorder and both run maps. Check the suggested
+  workflow, whitespace-only validation, editing after review, Cancel, Done
+  and continued run updates. Use synthetic text. Verify the review contains
+  only the selected workflow, versions and entered text. The link must open
+  an empty public issue form once merged. Do not post a test issue.
+- Check invalid build numbers, an existing archive, missing signing team and
+  an unsigned archive fail before export. Inspect the archived privacy
+  manifest and offline resources. Verify Apple processing separately.
+
 ## Run focused checks
 
 - During iteration, run the smallest existing test file or named test that

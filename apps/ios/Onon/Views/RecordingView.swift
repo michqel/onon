@@ -46,6 +46,11 @@ struct RecordingView: View {
             .background(.ultraThinMaterial)
         }
         .navigationTitle("Trail recorder")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                ReportButton(workflow: .recording).labelStyle(.iconOnly)
+            }
+        }
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Finish this recording?", isPresented: $confirmFinish) {
             Button("Finish recording", role: .destructive) { Task { await finish() } }

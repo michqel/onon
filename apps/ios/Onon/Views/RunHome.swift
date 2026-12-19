@@ -13,7 +13,7 @@ struct RunHome: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    Text("Onon")
+                    Text(AppBuild.name)
                         .font(.system(.largeTitle, design: .rounded, weight: .black))
                     TrailMark()
                         .frame(maxWidth: 174, minHeight: 66)
@@ -49,6 +49,12 @@ struct RunHome: View {
                 .frame(maxWidth: .infinity)
                 .buttonStyle(.bordered)
                 .controlSize(.large)
+                ReportButton(workflow: .home)
+                    .frame(maxWidth: .infinity)
+                Text(AppBuild.label)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
             }
             .padding(20)
             .frame(maxWidth: 560)

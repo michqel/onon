@@ -580,6 +580,21 @@ aliases or silently changing GitHub configuration. A reporter reply to
 Assign an owner before starting accepted work and track progress through its
 assignment and implementation PR, without extra in-progress labels.
 
+The iPhone [report flow](../apps/ios/README.md#builds-and-feedback) hands off
+to the [bug form](../.github/ISSUE_TEMPLATE/bug.yml). GitHub uses the form
+from the default branch. Before enabling intake run `scripts/triage-labels.sh`
+to list missing labels. After explicit maintainer approval, adding `--apply`
+creates only missing definitions. It never edits existing labels or issues.
+The form requests `bug` and `needs-triage`. Check new reports for missing
+labels if the definitions have not been installed.
+
+Use `/triage` to review new reports, issues without a state, and replies to
+`needs-info`. Reproduce with synthetic data. Ask for missing steps, affected
+build and expected outcome. Confirm a category and a single state before
+writing. A ready issue should include a reproduction, acceptance checks and
+privacy constraints. Never copy private feedback into a public issue without
+permission.
+
 ## Documentation and project records
 
 This file owns domain language, boundaries, contracts, decisions, and repository

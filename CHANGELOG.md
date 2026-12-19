@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Separate Onon Dev and Release installs, add Mac logic tests and prepare an
+  internal TestFlight archive path. Prevent overlapping trail refreshes.
+- Review, copy or share bug reports on iPhone. Add a public issue form and a
+  read-only preview of missing triage labels.
+
 - Open Onon on iPhone with a choice of run roles. Resume unfinished recordings,
   record offline as the hare, or follow role-specific invitation steps. Scanning
   the wrong code explains which invitation to request.

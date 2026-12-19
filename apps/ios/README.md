@@ -13,6 +13,20 @@ From the repository root, run `pnpm install`, then `scripts/prepare-ios-map.sh` 
 
 Open `Onon.xcodeproj`; Xcode resolves MapLibre Native through Swift Package Manager. Select a personal development team, install directly on the iPhone, and enable the app's Background Modes > Location updates capability if Xcode does not preserve the project setting. Keep code signing enabled, including on the simulator: app startup reads the iOS Keychain.
 
+## Builds and feedback
+
+Running the shared scheme opens **Onon Dev**. Archive keeps **Onon** for
+Release. Check the name, version and build below the role buttons. See
+[local testing](../../docs/TESTING.md#iphone-builds-and-reports) and
+[internal beta preparation](../../docs/TESTFLIGHT.md).
+
+Tap **Report a bug** on Home or the ladybug while recording or following a
+run. Pick the workflow, describe your steps, expected result and what happened,
+then review. **Share report** opens the system share sheet. To file publicly,
+copy the report, open the GitHub form and paste it after removing sensitive
+details. GitHub requires an account. You can share directly with the organiser
+instead. Drafts are discarded on dismissal.
+
 ## Progressive Trail Release
 
 Use the same trusted LAN and an updated server with migration 002. Only the

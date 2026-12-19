@@ -298,6 +298,9 @@ private struct RunMap: View {
         .padding(.bottom)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { Button("Leave", action: leave) }
+            ToolbarItem(placement: .topBarTrailing) {
+                ReportButton(workflow: session.invite.role == .leader ? .release : .follow).labelStyle(.iconOnly)
+            }
             if session.invite.role == .leader && session.ready && !session.closed {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("End", role: .destructive) { confirmClose = true }

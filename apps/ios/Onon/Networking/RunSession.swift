@@ -79,6 +79,7 @@ final class RunSession: ObservableObject {
     @Published private(set) var closed = false
     @Published private(set) var ready = false
     @Published private(set) var progress = TrailProgress()
+    private var refreshing = false
     private let send: (URLRequest, String) async throws -> Data
 
     init(invite: RunInvite, send: @escaping (URLRequest, String) async throws -> Data = RunInvite.send) {
@@ -123,7 +124,11 @@ final class RunSession: ObservableObject {
     }
 
     func refresh() async {
-        guard !closed else { return }
+        // MainActor permits re-entry at each network await. Only one request
+        // may own the current offset until the response has been applied.
+        guard !closed, !refreshing else { return }
+        refreshing = true
+        defer { refreshing = false }
         do {
             if ready && invite.role == .leader && progress.count > released {
                 struct Receipt: Decodable { let released: Int }

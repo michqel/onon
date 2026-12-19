@@ -6,6 +6,10 @@ Start on iPhone by choosing **Hare**, **Trailmaster or trailmistress**, or
 **Hound**. Recording works offline. See [joining and sharing a run](apps/ios/README.md#progressive-trail-release)
 for invitations and local Wi-Fi requirements.
 
+Use **Report a bug** on the home screen to review and share a report.
+Run `scripts/ios.sh fast` on a Mac for trail and report tests without a simulator.
+See [Dev and Release builds](docs/TESTFLIGHT.md) and [issue triage](docs/CONTEXT.md#triage-labels).
+
 ## Quick start
 
 ```sh

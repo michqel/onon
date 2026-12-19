@@ -26,6 +26,16 @@ markers, motion data, recording times or hidden coordinates. The run uses the
 original trail, including its start and finish. Check for sensitive locations
 before sharing. Closing a run cannot recall copies already received.
 
+## Bug reports
+
+The iPhone builds a draft in memory from a workflow, app name, version, build,
+iOS version and the reporter’s own words. It attaches no automatic location,
+recording, device ID, server address, QR code, screenshot or log. Free text
+can contain private information. Review it before sharing. Copy uses the
+local clipboard with a five-minute expiry. Recipients can keep their copies.
+The GitHub link contains only the template name. Submitting that form publishes
+the report publicly. Onon does not post it or require a GitHub login to share.
+
 ## Operator responsibilities
 
 - Use a trusted local network.

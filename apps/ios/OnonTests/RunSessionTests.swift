@@ -56,6 +56,21 @@ final class RunSessionTests: XCTestCase {
         XCTAssertEqual(offsets, ["after=0", "after=0", "after=1", "after=1"])
     }
 
+    func testConcurrentRefreshCannotFetchSamePageTwice() async {
+        var calls = 0
+        var nested: (() async -> Void)?
+        let session = RunSession(invite: invitation(.hound)) { _, _ in
+            calls += 1
+            if calls == 1 { await nested?() }
+            return Data(#"{"role":"hound","released":1,"points":[{"latitude":0,"longitude":1,"waypoint":false}]}"#.utf8)
+        }
+        nested = { [weak session] in await session?.refresh() }
+        await session.refresh()
+        XCTAssertEqual(calls, 1)
+        XCTAssertTrue(session.connected)
+        XCTAssertEqual(session.points.count, 1)
+    }
+
     func testRejectsHiddenGeometryAndRoleMismatch() async {
         for role in ["leader", "hound"] {
             let session = RunSession(invite: invitation(.hound)) { _, _ in
