@@ -279,6 +279,11 @@ Apple Container Phase 0 covers ARM64 image availability, Planetiler startup,
 managed PostgreSQL-volume persistence through container recreation, vector tile
 serving, all three styles, and a `2480x3508` A4 raster render.
 
+For iPhone dismissal checks, open an invalid pairing link and dismiss the
+alert with OK. Open the same synthetic local pairing link twice, first
+cancelling and then swiping down. Both actions should return to the previous
+screen without pairing or publishing changes during a SwiftUI view update.
+
 ## Physical acceptance
 
 These require target hardware/materials and cannot be proved by simulator:

@@ -12,10 +12,17 @@ final class AppModel: ObservableObject {
     @Published private(set) var captureFailure: String?
     @Published private(set) var finishingRecordingID: UUID?
     var finishNeedsRetry: Bool { finishingRecordingID != nil }
-    @Published private(set) var pendingPairing: PairingQRCode?
+    private(set) var pairingID: UUID?
+    private(set) var alertID: UUID?
+    @Published private(set) var pendingPairing: PairingQRCode? {
+        didSet { pairingID = pendingPairing.map { _ in UUID() } }
+    }
     @Published private(set) var isPairing = false
     @Published var alertMessage: String? {
-        didSet { if let alertMessage { Log.recording.error("Alert shown: \(alertMessage, privacy: .public)") } }
+        didSet {
+            alertID = alertMessage.map { _ in UUID() }
+            if let alertMessage { Log.recording.error("Alert shown: \(alertMessage, privacy: .public)") }
+        }
     }
 
     let locationRecorder = LocationRecorder()
@@ -34,12 +41,12 @@ final class AppModel: ObservableObject {
     private let pairingExchange: @MainActor (PairingQRCode) async throws -> Void
 
     init(database: RecordingDatabase? = nil,
-         readSummaries: @escaping @MainActor (RecordingDatabase) async throws -> [RecordingSummary] = { try await $0.recordings() },
-         readRecording: @escaping @MainActor (RecordingDatabase, UUID) async throws -> RecordingSnapshot? = { try await $0.recording(id: $1) },
+         readSummaries: (@MainActor (RecordingDatabase) async throws -> [RecordingSummary])? = nil,
+         readRecording: (@MainActor (RecordingDatabase, UUID) async throws -> RecordingSnapshot?)? = nil,
          pairingExchange: @escaping @MainActor (PairingQRCode) async throws -> Void = { try await PairingService().pair(qrCode: $0) }) {
         self.database = database
-        self.readSummaries = readSummaries
-        self.readRecording = readRecording
+        self.readSummaries = readSummaries ?? { try await $0.recordings() }
+        self.readRecording = readRecording ?? { try await $0.recording(id: $1) }
         self.pairingExchange = pairingExchange
     }
 
